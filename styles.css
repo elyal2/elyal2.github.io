@@ -1259,3 +1259,222 @@ body {
   color: var(--color-text-muted, #6b7280);
   font-variant-numeric: tabular-nums;
 }
+
+/* =======================================================================
+   Landing ("inicio"): four destination tiles. Re-themed from the design
+   explored in a sibling demo to this project's own tokens (no glassmorphism,
+   no new palette) — only the layout and copy were ported.
+   ======================================================================= */
+
+.btn-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btn-back-home:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+main.inicio {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 3rem;
+  width: 100%;
+}
+
+.destinos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1.5rem;
+}
+
+.destino {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "h il" "p il" "c il";
+  column-gap: 1.5rem;
+  min-height: 0;
+  padding: 1.5rem 1.5rem 1.25rem 1.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-fast);
+}
+
+.destino:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(20, 60, 205, 0.25);
+}
+
+.destino:focus-visible {
+  outline: 2px solid var(--brand-blue-bright);
+  outline-offset: 3px;
+}
+
+.destino h3 {
+  grid-area: h;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 1.6vw, 1.375rem);
+  line-height: 1.28;
+  color: var(--text-primary);
+}
+
+.destino .dsub {
+  grid-area: p;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+  line-height: 1.6;
+  align-self: start;
+}
+
+.destino .dil {
+  grid-area: il;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+.destino .dil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.destino .dcta {
+  grid-area: c;
+  align-self: end;
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--brand-blue-bright);
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.destino .dcta .fl {
+  transition: transform var(--transition-fast);
+}
+
+.destino:hover .dcta .fl {
+  transform: translateX(4px);
+}
+
+/* Teaser tiles: blur on hover, show "Coming soon" */
+.destino.pronto {
+  cursor: default;
+}
+
+.destino.pronto:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-subtle);
+}
+
+.destino.pronto > *:not(.velo) {
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.destino.pronto:hover > *:not(.velo) {
+  filter: blur(6px);
+  opacity: 0.55;
+}
+
+.destino.pronto .velo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+.destino.pronto:hover .velo {
+  opacity: 1;
+}
+
+.destino.pronto .velo b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.625rem;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.destino.pronto .velo small {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.destino.pronto .ptag {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 0.65625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-surface-alt);
+  padding: 0.1875rem 0.625rem;
+  border-radius: var(--radius-full);
+  z-index: 1;
+}
+
+.destino.pronto:hover .ptag {
+  opacity: 0;
+}
+
+/* Illustrations: grey lines/cards, brand blue accent */
+.il .card { fill: #fff; stroke: var(--border-medium); stroke-width: 1; }
+.il .card2 { fill: var(--bg-surface-alt); stroke: var(--border-subtle); stroke-width: 1; }
+.il .ln { stroke: var(--border-medium); stroke-width: 5; stroke-linecap: round; }
+.il .ln.s { stroke: var(--border-subtle); }
+.il .ln.b { stroke: var(--brand-blue-bright); }
+.il .bar { fill: var(--border-subtle); }
+.il .bar.b { fill: var(--brand-blue-bright); }
+.il .wire { fill: none; stroke: var(--border-medium); stroke-width: 1.5; }
+.il .wire.d { stroke-dasharray: 3 4; }
+.il .node { fill: #fff; stroke: var(--border-medium); stroke-width: 1; }
+.il .ico { fill: none; stroke: var(--brand-blue-bright); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.il .dot { fill: var(--brand-blue-bright); }
+.il .empty { fill: none; stroke: var(--border-medium); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.il .pill { fill: var(--brand-blue-bright); }
+
+@media (max-width: 980px) {
+  main.inicio { padding: 1.5rem 1.25rem 2rem; }
+  .destinos { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .destino { grid-template-columns: 1fr; grid-template-areas: "h" "p" "il" "c"; }
+  .destino .dil svg { height: auto; max-height: 180px; }
+}

@@ -23,7 +23,11 @@ function catalogApp() {
   return {
     // Current Language state (AC-008, RF-010)
     currentLang: 'es',
-    
+
+    // Landing view state: 'inicio' (destination tiles) | 'explorador' (catalog). The
+    // explorer markup is untouched — this only toggles which top-level view is shown.
+    vista: 'inicio',
+
     // Asynchronous loading and network concurrency guard (alive flag)
     loading: true,
     error: null,
@@ -122,7 +126,24 @@ function catalogApp() {
         modelStatusLoading: 'Cargando modelo semántico local...',
         modelStatusReady: 'Búsqueda semántica activa (WASM local)',
         modelStatusError: 'Búsqueda semántica no disponible en este navegador; usando búsqueda léxica',
-        modelNotReadyTooltip: 'El modelo semántico aún no está listo'
+        modelNotReadyTooltip: 'El modelo semántico aún no está listo',
+
+        // Landing ("inicio") destination tiles
+        backToHome: 'Inicio',
+        explorerTitle: 'Explorador de casos de uso',
+        explorerDesc: 'Todos los casos, con buscador y filtros por sector, tecnología, tipo de proyecto, partner y año.',
+        explorerCta: 'Ver todos los casos de uso',
+        addCaseTitle: 'Añadir o editar un caso',
+        addCaseDesc: 'La ficha se genera a partir del documento del proyecto. El responsable la revisa y la valida antes de incorporarla.',
+        addCaseCta: 'Aportar un caso',
+        guideTitle: 'Guía comercial',
+        guideDesc: 'Sitúa al cliente antes de proponerle nada. Cada respuesta filtra en vivo los casos que se parecen a su situación.',
+        guideCta: 'Ver la guía',
+        intelTitle: 'Inteligencia',
+        intelDesc: 'Patrones de compra, distribución de soluciones por sector, replicabilidad de la oferta y tendencias tecnológicas.',
+        intelCta: 'Explorar',
+        comingSoon: 'Próximamente',
+        comingSoonSub: 'Estamos trabajando en ello'
       },
       en: {
         heroEyebrow: 'Data & AI · Logicalis Spain',
@@ -156,7 +177,24 @@ function catalogApp() {
         modelStatusLoading: 'Loading local semantic model...',
         modelStatusReady: 'Semantic search active (local WASM)',
         modelStatusError: 'Semantic search unavailable in this browser; using exact text search',
-        modelNotReadyTooltip: 'Semantic model is still initializing'
+        modelNotReadyTooltip: 'Semantic model is still initializing',
+
+        // Landing ("inicio") destination tiles
+        backToHome: 'Home',
+        explorerTitle: 'Use case explorer',
+        explorerDesc: 'All cases, with search and filters by industry, technology, project type, partner and year.',
+        explorerCta: 'View all use cases',
+        addCaseTitle: 'Add or edit a case',
+        addCaseDesc: 'The case sheet is generated from the project document. The owner reviews and validates it before publishing.',
+        addCaseCta: 'Submit a case',
+        guideTitle: 'Sales guide',
+        guideDesc: 'Frame the client before pitching anything. Each answer filters, live, the cases that match their situation.',
+        guideCta: 'View the guide',
+        intelTitle: 'Intelligence',
+        intelDesc: 'Buying patterns, solution distribution by industry, offer replicability and technology trends.',
+        intelCta: 'Explore',
+        comingSoon: 'Coming soon',
+        comingSoonSub: 'We are working on it'
       }
     },
 

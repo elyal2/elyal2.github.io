@@ -21,6 +21,10 @@ anio: 2026
 partner:
 - Google Cloud
 bu: Data & AI
+practica: Data Science e IA
+problema: Operamos a ciegas y las incidencias nos pillan
+familia: Observabilidad y AIOps
+engagement: Proyecto
 tags:
 - observabilidad avanzada
 - analítica de logs
@@ -41,17 +45,16 @@ tags:
 - Network Load Balancer
 - log analytics
 - observabilidad no disruptiva
-briefing: El operador disponía de un modelo de gestión de logs basado en syslog, un
-  concentrador y Google Cloud Logging, adecuado para la ingesta operativa, la consulta
-  inmediata y la resolución de incidencias. Sin embargo, esta aproximación presentaba
-  limitaciones para la analítica avanzada, la correlación masiva entre dominios tecnológicos,
-  la explotación histórica y la automatización del diagnóstico. El reto consistía
-  en evolucionar desde un modelo reactivo de logging hacia una plataforma de observabilidad
-  inteligente, manteniendo la continuidad operativa y minimizando el impacto sobre
-  los sistemas origen.
+briefing: Se propone evolucionar el modelo tradicional de gestión de logs hacia una
+  plataforma de observabilidad inteligente, manteniendo la captura basada en syslog
+  y Google Cloud Logging para preservar la continuidad operativa. BigQuery, BigQuery
+  ML, Grafana Cloud, Vertex AI y un servicio de análisis de causa raíz en Cloud Run
+  permitirán correlacionar eventos, detectar anomalías, explotar históricos y acelerar
+  el diagnóstico. La iniciativa se desplegará progresivamente mediante un diseño detallado,
+  un MVP de RCA y un roadmap de escalado.
 ---
 
-## 1. Contexto y Desafío
+## Contexto y reto de negocio
 
 El operador disponía de un modelo de gestión de logs basado en syslog, un concentrador y Google Cloud Logging, adecuado para la ingesta operativa, la consulta inmediata y la resolución de incidencias. Sin embargo, esta aproximación presentaba limitaciones para la analítica avanzada, la correlación masiva entre dominios tecnológicos, la explotación histórica y la automatización del diagnóstico. El reto consistía en evolucionar desde un modelo reactivo de logging hacia una plataforma de observabilidad inteligente, manteniendo la continuidad operativa y minimizando el impacto sobre los sistemas origen. La iniciativa se planteó mediante un diseño detallado, un MVP de análisis de causa raíz y un roadmap progresivo de escalado.
 
@@ -61,7 +64,7 @@ La captura y el transporte de logs se mantienen sobre un modelo basado en syslog
 
 La evolución propuesta mantiene este modelo de captura y transporte para minimizar el impacto sobre las aplicaciones y sistemas origen. Como aclaración de alcance, el proyecto en curso se centra en la migración técnica de los flujos desde Elasticsearch hacia Google Cloud Logging, mientras que la iniciativa descrita amplía dicho alcance con capacidades de analítica avanzada y observabilidad basada en datos.
 
-## 2. Solución Técnica
+## Solución
 
 Se diseñó una arquitectura estructurada en capas. La capa operativa mantiene Google Cloud Logging como punto de recepción, consulta inmediata y gestión de la retención de logs procedentes de sistemas on-premise y entornos legacy. La capa analítica incorpora Google BigQuery para realizar consultas SQL a gran escala, correlación transversal, análisis histórico y detección de tendencias, utilizando Linked Datasets para acceder a los datos sin duplicaciones innecesarias. Sobre esta base se contemplan capacidades de BigQuery ML, detección de anomalías y evolución hacia IA generativa. Grafana Cloud proporciona la visualización unificada, los dashboards, el alertado y el consumo de indicadores técnicos y de negocio. Vertex AI, integrado mediante un enfoque Retrieval-Augmented Generation (RAG), añade comprensión contextual, interpretación semántica de eventos y asistencia al diagnóstico. Un servicio de análisis de causa raíz desplegado en Cloud Run correlaciona los datos analíticos con las dependencias entre sistemas modeladas mediante grafos. La propuesta incluye además una interfaz conversacional para facilitar la exploración de la telemetría y la consulta del conocimiento operativo.
 
@@ -73,7 +76,7 @@ La arquitectura incorpora además Spanner Graph para representar las dependencia
 
 Durante el diseño detallado se contempla validar, mediante benchmarking, la adecuación de Spanner Graph frente a alternativas de base de datos orientada a grafos disponibles en Google Cloud, como Neo4j, en función de los casos de uso concretos y de los requisitos de la solución.
 
-## 3. Impacto y Resultados de Negocio
+## Valor entregado
 
 La solución está orientada a transformar los logs en un activo estratégico para la operación y la toma de decisiones. El MVP permitirá validar de extremo a extremo la arquitectura y demostrar la viabilidad de un caso de uso de análisis de causa raíz sobre datos representativos. Se espera mejorar la detección temprana de anomalías, acelerar la identificación de causas y reducir el esfuerzo manual asociado al análisis de incidencias. La separación entre capa operativa, analítica, inteligencia artificial y consumo facilita la escalabilidad hacia nuevas fuentes, sistemas y casos de uso. Los dashboards unificados y la interacción conversacional favorecerán el autoservicio de información para los equipos técnicos y de negocio. La transferencia de conocimiento, la documentación y el modelo de gobernanza previstos contribuirán a la autonomía operativa y a una evolución controlada hacia capacidades de AIOps y observabilidad orientada al negocio.
 

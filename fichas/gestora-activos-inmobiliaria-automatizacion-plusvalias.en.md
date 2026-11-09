@@ -21,6 +21,10 @@ anio: 2026
 partner:
 - AWS
 bu: Cloud & Managed Services
+practica: Data Science e IA
+problema: Nos ahogamos en documentos y papeleo
+familia: Inteligencia documental
+engagement: Proyecto
 tags:
 - Document automation
 - IIVTNU
@@ -29,23 +33,22 @@ tags:
 - Observability
 - Traceability
 - Tax validation
-briefing: A real estate asset management company needed to streamline the review,
-  validation and generation of documentation related to municipal capital gains tax
-  (IIVTNU). The process relied on heterogeneous documents, including deeds, land registry
-  records, cadastral information and transaction histories, which had to be manually
-  interpreted and transferred to operational systems. This created a significant administrative
-  burden, a risk of transcription errors, inconsistencies in ownership or cadastral
-  values, and difficulties in maintaining complete process traceability.
+briefing: A cloud-native AWS solution automates the end-to-end processing of municipal
+  capital gains tax documentation, using serverless workflows and generative AI to
+  classify documents, extract data, validate information and identify risks. The solution
+  reduced manual effort, improved data quality and traceability, and accelerated document
+  processing by approximately ten times, while providing a scalable foundation for
+  extending automation to legal, tax and operational processes.
 ---
 
-## 1. Context and Challenge
+## Context and business challenge
 
 A real estate asset management company needed to streamline the review, validation and generation of documentation related to municipal capital gains tax (IIVTNU). The process relied on heterogeneous documents, including deeds, land registry records, cadastral information and transaction histories, which had to be manually interpreted and transferred to operational systems. This created a significant administrative burden, a risk of transcription errors, inconsistencies in ownership or cadastral values, and difficulties in maintaining complete process traceability. The objective was to reduce processing times, improve validation quality and identify risks before submitting the documentation.
 
-## 2. Technical Solution
+## Solution
 
 A cloud-native architecture was designed and implemented on AWS to automate the complete document-processing lifecycle. Amazon S3 acts as the repository and entry point; Amazon SQS decouples the stages through queues; and AWS Lambda performs MD5-based deduplication, OCR, document classification, structured extraction, validations and post-processing. Amazon Bedrock provides generative AI capabilities to understand heterogeneous documents, extract information and perform semantic quality checks. CloudWatch and a database provide event traceability, metrics and operational evidence, while Grafana and a web application enable the visualisation of indicators and alerts. IAM supports access controls, and Cost Explorer provides platform consumption monitoring.
 
-## 3. Business Impact and Results
+## Value delivered
 
 The solution automated between 75% and 90% of document-related tasks, depending on workload, and accelerated the processing of each document by approximately ten times, reducing the extraction phase from minutes to seconds. Data quality also improved through fewer transcription errors and stronger validation of ownership, documentation, cadastral values and potential exemptions. End-to-end instrumentation provided greater traceability, quality control and monitoring capabilities through indicators and alerts. At platform level, infrastructure and operational requirements were reduced by between 20% and 40%, alongside shorter integration and development times. The architecture also provides a scalable foundation for extending document automation and AI capabilities to legal, tax and operational processes.
