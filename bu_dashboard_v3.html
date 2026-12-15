@@ -354,7 +354,7 @@ details.fold summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(-
    CORE · configuración, parser, modelo de datos, formato
    Sin acceso al DOM (se puede probar en Node).
    ═══════════════════════════════════════════════════════════════ */
-const VERSION = 'v3.0.0';
+const VERSION = 'v3.1.0';
 const FY = 'FY27', PY = 'FY26';
 const MONTHS = ['Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic','Ene','Feb'];
 const TH = { ok: 0.98, warn: 0.93 };            // cumplimiento: verde >= 98%, ámbar >= 93%
@@ -367,7 +367,7 @@ const COL = {
 };
 /* Filas (base 1). Verificadas contra Rtdos_Servicios_BC_2609 */
 const ROW = {
-  rev: 28, revOwn: 10, revBU: 16, revROS: 22,
+  rev: 28, revOwn: 10, revBU: 16, revROS: 22, gpOwn: 34, gpBU: 40, gpROS: 46,
   gp: 52, gpDes: 161, gpCom: 193, pre: 188, opex: 202, ebitda: 204, gmTot: 70,
   heads: 216, contr: 222, availH: 234, chgH: 244, blH: 272, util: 254, sub: 262, wd: 224, nwd: 266,
 };
@@ -448,7 +448,7 @@ function buildData(cut) {
     closed, closedMax: CLOSED_MAX, monthLabel: MONTHS[closed - 1],
     periodCode: GRID[3] && GRID[3][closed] != null ? String(GRID[3][closed]) : '',
     rev, gp, des, pre: F(ROW.pre), gpCom: F(ROW.gpCom), opex: F(ROW.opex), ebitda: F(ROW.ebitda),
-    revOwn: F(ROW.revOwn), revBU: F(ROW.revBU), revROS: F(ROW.revROS),
+    revOwn: F(ROW.revOwn), revBU: F(ROW.revBU), revROS: F(ROW.revROS), gpOwn: F(ROW.gpOwn),
     heads: mkSeries(rawRow(ROW.heads), 'stock', closed), contr: mkSeries(rawRow(ROW.contr), 'stock', closed),
     util: rat(ROW.util, ROW.availH), sub: rat(ROW.sub, ROW.blH),
     availH: F(ROW.availH), chgH: F(ROW.chgH), blH: F(ROW.blH), nwd: F(ROW.nwd),
@@ -463,6 +463,17 @@ function buildData(cut) {
     tm: arr(ROW.gmTot, COL.tm),
   };
   D.gm.ytd = rev.actYTD ? gp.actYTD / rev.actYTD : 0; D.gm.pyYtd = rev.pyYTD ? gp.pyYTD / rev.pyYTD : 0;
+  /* Mezcla de ingresos: propio vs subcontratado a otras BU / ROS (bajo margen, pass-through) */
+  D.revSub = mkSeries(combine(rawRow(ROW.revBU), rawRow(ROW.revROS), 1), 'flow', closed);
+  D.gpSub = mkSeries(combine(rawRow(ROW.gpBU), rawRow(ROW.gpROS), 1), 'flow', closed);
+  const dRev = rev.actYTD - rev.pyYTD;
+  D.mix = {
+    share: rev.actYTD ? D.revSub.actYTD / rev.actYTD : 0, sharePy: rev.pyYTD ? D.revSub.pyYTD / rev.pyYTD : 0,
+    shareLast: rev.last ? D.revSub.last / rev.last : 0,
+    gmSub: D.revSub.actYTD ? D.gpSub.actYTD / D.revSub.actYTD : 0, gmOwn: D.revOwn.actYTD ? D.gpOwn.actYTD / D.revOwn.actYTD : 0,
+    growthShare: dRev ? (D.revSub.actYTD - D.revSub.pyYTD) / dRev : 0,
+    ownGrowth: D.revOwn.pyYTD ? D.revOwn.actYTD / D.revOwn.pyYTD - 1 : 0,
+  };
   D.gm.tgtYtd = rev.tmYTD ? gp.tmYTD / rev.tmYTD : 0; D.gm.fc = rev.forecast ? gp.forecast / rev.forecast : 0; D.gm.tgt = rev.tgt ? gp.tgt / rev.tgt : 0;
   return D;
 }
@@ -478,6 +489,11 @@ function runChecks(d) {
   const sLines = k => d.lines.reduce((s, l) => s + l[k].actYTD, 0);
   near(sLines('rev'), d.rev.actYTD, 0.001) ? add('ok', 'Suma de líneas de ingresos = Total Revenue (YTD).') : add('warn', `Suma de líneas de ingresos (${f0(sLines('rev'))}) distinta de Total Revenue (${f0(d.rev.actYTD)}).`);
   (() => { const s = d.lines.reduce((x, l) => x + l.gp.actYTD, 0); near(s, d.gp.actYTD, 0.001) ? add('ok', 'Suma de líneas de GP = GP Ejecución (YTD).') : add('warn', `Suma de líneas de GP (${f0(s)}) distinta de GP Ejecución (${f0(d.gp.actYTD)}).`); })();
+  if (d.revOwn.actYTD || d.revBU.actYTD || d.revROS.actYTD) {
+    const sr = d.revOwn.actYTD + d.revBU.actYTD + d.revROS.actYTD, sg = d.gpOwn.actYTD + d.gpSub.actYTD;
+    near(sr, d.rev.actYTD, 0.001) ? add('ok', 'Ingresos propios + otras BU + ROS = Total Revenue (YTD).') : add('warn', `Ingresos propios + otras BU + ROS (${f0(sr)}) distinto de Total Revenue (${f0(d.rev.actYTD)}).`);
+    near(sg, d.gp.actYTD, 0.002) ? add('ok', 'GP propio + otras BU + ROS = GP Ejecución (YTD).') : add('warn', `GP propio + otras BU + ROS (${f0(sg)}) distinto de GP Ejecución (${f0(d.gp.actYTD)}).`);
+  }
   const casc = d.gp.tgt + d.des.tgt + d.pre.tgt + d.opex.tgt;
   near(casc, d.ebitda.tgt, 0.002) ? add('ok', 'Cascada de objetivos (GP + Desocupación + Preventa + OPEX) = EBITDA objetivo.') : add('warn', `La cascada de objetivos suma ${f0(casc)} y el EBITDA objetivo es ${f0(d.ebitda.tgt)}.`);
   const cascY = d.gp.actYTD + d.des.actYTD + d.pre.actYTD + d.opex.actYTD;
@@ -908,6 +924,9 @@ function signals(d) {
   const rg = d.rev.pyYTD > 0 ? d.rev.actYTD / d.rev.pyYTD - 1 : 0, gg = d.gp.pyYTD > 0 ? d.gp.actYTD / d.gp.pyYTD - 1 : 0;
   if (rg > .05 && gg > rg * 1.2) add('cal', 'green', `Crecimiento de calidad: el GP crece ${pct(gg)} frente a ${pct(rg)} de los ingresos.`);
   else if (rg > .05 && gg < rg * .6 && n >= 4) add('cal', 'amber', `Compresión de margen: ingresos ${pctSigned(rg)} pero GP ${pctSigned(gg)}. Revisar mix y eficiencia por línea.`);
+  /* Calidad del ingreso: mezcla propio vs subcontratado BU/ROS */
+  const mx = d.mix;
+  if (mx.share > .05 && mx.gmSub < gmY - .10) add('mix', mx.share > .15 || mx.shareLast > .15 ? 'amber' : 'blue', `El ${pct0(mx.share)} del ingreso YTD (${f0(d.revSub.actYTD)} k€) es subcontratación a otras BU/ROS con GM ${pct(mx.gmSub)} (propio ${pct(mx.gmOwn)}): explica el ${pct0(mx.growthShare)} del crecimiento de ingresos vs ${PY} y diluye el GM de la BU de ${pct(mx.gmOwn)} a ${pct(gmY)}.${mx.shareLast > mx.share * 1.3 ? ` En ${MONTHS[n - 1]} pesa el ${pct0(mx.shareLast)}.` : ''} Ingreso propio ${pctSigned(mx.ownGrowth)} vs ${PY}.`);
   add('fc', 'blue', `Forecast de ingresos: run-rate estacional ${fM(d.rev.forecast)} M€, YTD + presupuesto restante ${fM(d.rev.fcBud)} M€, objetivo ${fM(d.rev.tgt)} M€. Confianza ${conf} con ${n} meses cerrados.`);
   const ord = { red: 0, amber: 1, green: 2, blue: 3 };
   return out.sort((a, b) => ord[a.t] - ord[b.t]);
@@ -923,12 +942,17 @@ function signalsHtml(d) {
 }
 
 /* ═══ RESUMEN ═══ */
+/* Frase sobre la calidad del ingreso: peso del subcontratado a otras BU/ROS y su margen */
+function mixNote(d) {
+  const m = d.mix; if (!(m.share > .02)) return '';
+  return `<p class="note" style="margin-top:10px">El <b>${pct0(m.share)}</b> del ingreso YTD (${f0(d.revSub.actYTD)} k€) es subcontratación a otras BU/ROS con GM del <b>${pct(m.gmSub)}</b>, frente al ${pct(m.gmOwn)} del ingreso propio. El ingreso propio crece <b>${pctSigned(m.ownGrowth)}</b> vs ${PY}.</p>`;
+}
 function vResumen() {
   const d = D, n = d.closed, rev = d.rev, gp = d.gp, eb = d.ebitda;
   const ck = (l, s) => `<div class="chipk ${attCls(s.att)}"><span class="cl">${l} vs ppto YTD</span><span class="cv">${s.att != null ? pct0(s.att) : 'n/d'}</span><span class="cs">${fM(s.actYTD)} M€ · ${dRel(s.actYTD, s.pyYTD).val} vs ${PY}</span></div>`;
   const fcA = rev.forecast / rev.tgt;
   const hero = `<div class="hero rise"><div><div class="eyebrow">${FY} · cierre a ${d.monthLabel} · ${n} de 12 meses</div>
-    <h2>La BU ha facturado <b>${fM(rev.actYTD)} M€</b>${rev.att != null ? `, un <b>${pct0(rev.att)}</b> del presupuesto YTD,` : ''} con un EBITDA de <b>${fM(eb.actYTD)} M€</b>. El forecast de cierre es <b>${fM(rev.forecast)} M€</b>, el ${pct0(fcA)} del objetivo.</h2></div>
+    <h2>La BU ha facturado <b>${fM(rev.actYTD)} M€</b>${rev.att != null ? `, un <b>${pct0(rev.att)}</b> del presupuesto YTD,` : ''} con un EBITDA de <b>${fM(eb.actYTD)} M€</b>. El forecast de cierre es <b>${fM(rev.forecast)} M€</b>, el ${pct0(fcA)} del objetivo.</h2>${mixNote(d)}</div>
     <div class="chips">${ck('Ingresos', rev)}${ck('GP', gp)}${ck('EBITDA', eb)}</div></div>`;
   const kp = (lbl, icon, s, extra) => kpiCard({
     lbl, icon, val: `${fM(s.actYTD)}<span class="u">M€</span>`, spark: sparkline(s.am, n, 'bar', s.tm),
@@ -936,7 +960,7 @@ function vResumen() {
     bar: s.att != null ? { p: s.att, l: 'Real ' + fM(s.actYTD) + 'M', r: 'Ppto ' + fM(s.tmYTD) + 'M' } : null,
   }, extra && extra.i || 0);
   const kpis = [
-    kp('Ingresos', ICON.eur, rev), kp('GP Ejecución', ICON.gp, gp, [{ lbl: '%GM', val: pct(d.gm.ytd), cls: 'neu' }]),
+    kp('Ingresos', ICON.eur, rev, d.mix.share > .02 ? [{ lbl: 'Propio vs ' + PY, ...dRel(d.revOwn.actYTD, d.revOwn.pyYTD) }, { lbl: 'BU + ROS (% ingreso · GM)', val: pct(d.mix.share) + ' · ' + pct(d.mix.gmSub), cls: d.mix.gmSub < d.gm.ytd - .1 ? 'amb' : 'neu' }] : null), kp('GP Ejecución', ICON.gp, gp, [{ lbl: '%GM', val: pct(d.gm.ytd), cls: 'neu' }]),
     kp('EBITDA Servicios', ICON.eb, eb, [{ lbl: '% s/ingresos', val: pct(eb.actYTD / rev.actYTD), cls: 'neu' }]),
     kpiCard({ lbl: '%GM Ejecución', icon: ICON.pc, val: pct(d.gm.ytd), spark: sparkline(d.gm.am, n, 'line'), rows: [{ lbl: 'vs Ppto YTD', ...dPP(d.gm.ytd, d.gm.tgtYtd) }, { lbl: 'vs ' + PY, ...dPP(d.gm.ytd, d.gm.pyYtd) }, { lbl: 'Ppto anual', val: pct(d.gm.tgt), cls: 'neu' }] }, 3),
     kpiCard({ lbl: 'Utilización', icon: ICON.u, val: pct(d.util.actYTD), spark: sparkline(d.util.am, n, 'line'), rows: [{ lbl: 'vs ' + PY, ...dPP(d.util.actYTD, d.util.pyYTD) }, { lbl: 'Horas facturadas', val: f0(d.chgH.actYTD / 1000) + ' k h', cls: 'neu' }] }, 4),
@@ -1247,6 +1271,7 @@ function summaryText() {
     `Ingresos: ${fM(d.rev.actYTD)} M€ (${a(d.rev)}, ${dRel(d.rev.actYTD, d.rev.pyYTD).val} vs ${PY})`,
     `GP Ejecución: ${fM(d.gp.actYTD)} M€ (${a(d.gp)}, ${dRel(d.gp.actYTD, d.gp.pyYTD).val} vs ${PY}), %GM ${pct(d.gm.ytd)}`,
     `EBITDA: ${fM(d.ebitda.actYTD)} M€ (${a(d.ebitda)}, ${dRel(d.ebitda.actYTD, d.ebitda.pyYTD).val} vs ${PY})`,
+    d.mix.share > .02 ? `Mezcla: ${pct0(d.mix.share)} del ingreso es subcontratación BU/ROS (GM ${pct(d.mix.gmSub)}); ingreso propio ${pctSigned(d.mix.ownGrowth)} vs ${PY}, GM propio ${pct(d.mix.gmOwn)}` : '',
     `Utilización ${pct(d.util.actYTD)} · Heads ${f0(d.heads.actYTD)} · Subcontratación ${pct(d.sub.actYTD)}`, '',
     `Forecast de cierre: ingresos ${fM(d.rev.forecast)} M€ (${pct0(d.rev.forecast / d.rev.tgt)} del objetivo), GP ${fM(d.gp.forecast)} M€ (${pct0(d.gp.forecast / d.gp.tgt)}), EBITDA ${fM(d.ebitda.forecast)} M€ (${pct0(d.ebitda.forecast / d.ebitda.tgt)})`, '', 'Señales:']
     .concat(signals(d).slice(0, 5).map(s => '- ' + s.x));
