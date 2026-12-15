@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="lavender-press">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C50F6">
+  <script>
+    (function () {
+      var ids = ['lavender-press','newsprint','night-edition','gazette-mono','swiss-poster','forest-ochre','riso-pastel','aampe-dark','aampe-light','claude-dark','claude-light'];
+      var t = 'lavender-press';
+      try { var s = localStorage.getItem('folio.theme.v1'); if (ids.indexOf(s) > -1) t = s; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <title>Cuadro de Mando · BU Data &amp; Analytics AI FY27</title>
+  <meta name="description" content="Cuadro de mando editorial en estilo Folio para BU Data & Analytics AI FY27: carga local de Excel, 8 vistas analíticas, simulador de escenarios y exportación CSV/PDF.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cuadro de Mando · BU Data &amp; Analytics AI FY27">
+  <meta property="og:description" content="Cuadro de mando editorial en estilo Folio para BU Data & Analytics AI FY27: carga local de Excel, 8 vistas analíticas, simulador de escenarios y exportación CSV/PDF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Geist:wght@300..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <div id="drag-ov" aria-hidden="true"><b>Suelta el archivo Excel</b><span>Pestaña ANALYTICS · FY27</span></div>
+
+  <header class="band" role="banner">
+    <div class="band-inner">
+      <div class="band-left">
+        <span class="band-folio num" id="bandFolioLeft">002</span>
+        <span class="band-running" id="bandTitle">Resumen ejecutivo</span>
+      </div>
+
+      <div class="band-logo-wrap" aria-hidden="true">
+        <span class="logotype logotype--band">
+          <span class="logotype-brand">LOGICALIS</span><span class="logotype-rule"></span><span class="logotype-title">BU Analytics FY27</span>
+        </span>
+      </div>
+
+      <div class="band-right">
+        <nav class="pager-nav" aria-label="Secciones">
+          <span class="pager-label">Vista</span>
+          <ol class="pager-list pager-desktop" id="pagerList">
+            <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
+            <li><button type="button" class="pager-link" data-v="resumen" aria-current="true" title="01 Resumen">01</button></li>
+            <li><button type="button" class="pager-link" data-v="puente" title="02 Puente">02</button></li>
+            <li><button type="button" class="pager-link" data-v="pyl" title="03 P&amp;L">03</button></li>
+            <li><button type="button" class="pager-link" data-v="lineas" title="04 Líneas">04</button></li>
+            <li><button type="button" class="pager-link" data-v="calidad" title="05 Calidad">05</button></li>
+            <li><button type="button" class="pager-link" data-v="capacidad" title="06 Capacidad">06</button></li>
+            <li><button type="button" class="pager-link" data-v="escenarios" title="07 Escenarios">07</button></li>
+            <li><button type="button" class="pager-link" data-v="datos" title="08 Datos">08</button></li>
+          </ol>
+          <div class="pager-mobile">
+            <button type="button" class="pager-step" id="pagerPrev" aria-label="Vista anterior">←</button>
+            <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
+              Vista <span class="num" id="pagerMobileNum">01</span> / 08
+            </button>
+            <button type="button" class="pager-step" id="pagerNext" aria-label="Vista siguiente">→</button>
+          </div>
+        </nav>
+
+        <span class="band-folio num" id="bandFolioRight">FY27</span>
+        <span class="band-sep" aria-hidden="true"></span>
+        <span class="band-meta-tag" id="period" hidden></span>
+        <span class="band-meta-tag" id="file-badge"></span>
+
+        <button type="button" class="band-btn" id="btn-copy" hidden title="Copia un resumen ejecutivo en texto">
+          <span class="lbl">Copiar resumen</span>
+        </button>
+        <button type="button" class="band-btn" id="btn-print" hidden title="Imprimir o guardar como PDF">
+          <span class="lbl">PDF</span>
+        </button>
+        <label class="band-btn" for="file-input" tabindex="0" id="btn-load">
+          <span>Cargar Excel</span>
+        </label>
+        <input type="file" id="file-input" accept=".xlsx,.xls">
+
+        <button type="button" class="band-btn" id="themePanelBtn" aria-expanded="false" aria-controls="themePanel" aria-haspopup="dialog">
+          <span class="band-btn-glyph" aria-hidden="true"></span>
+          <span class="lbl">Temas</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="pager-dropdown" id="pagerMenu" hidden>
+    <ol id="pagerDropdownList"></ol>
+  </div>
+
+  <!-- Sub-banda fija: pestañas de las 8 vistas + selector de mes de cierre -->
+  <div class="subband noprint" id="subband" hidden>
+    <div class="subband-inner">
+      <nav class="view-tabs" role="tablist" aria-label="Vistas del cuadro de mando">
+        <button type="button" class="vtab" role="tab" data-v="resumen" aria-selected="true"><span class="vtab-num">01</span>Resumen ejecutivo</button>
+        <button type="button" class="vtab" role="tab" data-v="puente" aria-selected="false"><span class="vtab-num">02</span>Puente vs objetivo</button>
+        <button type="button" class="vtab" role="tab" data-v="pyl" aria-selected="false"><span class="vtab-num">03</span>P&amp;L y cascada</button>
+        <button type="button" class="vtab" role="tab" data-v="lineas" aria-selected="false"><span class="vtab-num">04</span>Líneas de negocio</button>
+        <button type="button" class="vtab" role="tab" data-v="calidad" aria-selected="false"><span class="vtab-num">05</span>Calidad crecimiento</button>
+        <button type="button" class="vtab" role="tab" data-v="capacidad" aria-selected="false"><span class="vtab-num">06</span>Capacidad y personas</button>
+        <button type="button" class="vtab" role="tab" data-v="escenarios" aria-selected="false"><span class="vtab-num">07</span>Escenarios</button>
+        <button type="button" class="vtab" role="tab" data-v="datos" aria-selected="false"><span class="vtab-num">08</span>Datos y calidad</button>
+      </nav>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="tb-lbl">Cierre a</span>
+          <div class="months" id="months" role="group" aria-label="Mes de cierre"></div>
+        </div>
+        <div class="toolbar-right">
+          <span class="tb-note" id="tb-note"></span>
+          <button type="button" class="ed-btn" id="btn-glossary" aria-expanded="false" aria-controls="glossary-panel">Glosario</button>
+        </div>
+      </div>
+      <div class="glossary-panel" id="glossary-panel" hidden>
+        <div class="gl-item"><b>GP Ejec.</b><span>Margen bruto de proyectos</span></div>
+        <div class="gl-item"><b>%GM</b><span>Gross Profit ÷ Ingresos</span></div>
+        <div class="gl-item"><b>Desocup.</b><span>Coste de capacidad sin asignar</span></div>
+        <div class="gl-item"><b>Util.</b><span>Horas facturadas ÷ disponibles</span></div>
+        <div class="gl-item"><b>Forecast</b><span>YTD + resto de año con estacionalidad FY26</span></div>
+        <div class="gl-item"><b>Ppto</b><span>Objetivo mensual FY27 (Targets)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-overlay" id="gridOverlay" aria-hidden="true">
+    <div class="grid-overlay-inner">
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <!-- Estado inicial: exclusivamente zona de carga real de Excel en retícula Folio -->
+    <section id="empty" class="empty-spread">
+      <div class="empty-left">
+        <span class="logotype logotype--hero">
+          <span class="logotype-brand">LOGICALIS</span><span class="logotype-rule"></span><span class="logotype-title">BU Data &amp; Analytics AI · FY27</span>
+        </span>
+        <h1 class="headline-display">Cuadro de mando analítico en edición Folio.</h1>
+        <hr class="rule-strong" style="margin:4px 0">
+        <p class="lede">Carga el fichero de resultados para desplegar las 8 vistas ejecutivas, gráficos D3 interactivos, simulador de cierre, notas de contexto y exportación CSV/PDF.</p>
+        <p class="mono-meta">Ejecución 100% local en tu navegador · ningún dato abandona tu equipo · <span id="ver"></span></p>
+      </div>
+      <div class="empty-right">
+        <div class="dz" id="dz">
+          <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          <h2>Arrastra aquí el Excel de resultados</h2>
+          <p>Suelta un archivo <b>Rtdos_Servicios_BC_*.xlsx</b> o selecciónalo desde tu ordenador para procesar la pestaña <b>ANALYTICS</b>.</p>
+          <div>
+            <button class="ed-btn pri" id="browse" type="button">Seleccionar archivo .xlsx</button>
+          </div>
+          <div class="dz-specs">
+            <span>Pestaña requerida: ANALYTICS</span>
+            <span>Formatos: .xlsx / .xls</span>
+            <span>Columnas: FY27 · FY26 · Targets</span>
+            <span>Atajos: 1–8 vistas · G rejilla</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="views" hidden>
+      <section class="view active" id="v-resumen" role="tabpanel"></section>
+      <section class="view" id="v-puente" role="tabpanel"></section>
+      <section class="view" id="v-pyl" role="tabpanel"></section>
+      <section class="view" id="v-lineas" role="tabpanel"></section>
+      <section class="view" id="v-calidad" role="tabpanel"></section>
+      <section class="view" id="v-capacidad" role="tabpanel"></section>
+      <section class="view" id="v-escenarios" role="tabpanel"></section>
+      <section class="view" id="v-datos" role="tabpanel"></section>
+    </div>
+  </main>
+
+  <!-- Panel lateral de temas (7 Folio + Aampe + Claude) -->
+  <dialog class="theme-panel" id="themePanel" aria-labelledby="themePanelTitle">
+    <div class="theme-panel-inner" id="themePanelInner">
+      <div class="theme-panel-band">
+        <h2 id="themePanelTitle">Temas visuales</h2>
+        <button type="button" class="band-btn" id="themePanelClose" aria-label="Cerrar panel de temas">
+          <span>Cerrar</span>
+          <span class="band-close-x" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="theme-panel-body">
+        <p class="mono-meta">11 paletas disponibles</p>
+        <p class="theme-panel-lede">Recolorea vistas, gráficos D3 y tablas al instante conservando la retícula editorial.</p>
+        <fieldset class="theme-list" id="themeList">
+          <legend class="sr-only">Seleccionar tema visual</legend>
+        </fieldset>
+      </div>
+      <div class="theme-panel-footer">
+        <button type="button" class="ed-btn" id="themeReset">Restablecer defecto</button>
+        <span class="mono-meta">Guardado en navegador</span>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="tip" role="tooltip"></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Librerías locales del workspace con respaldo CDN -->
+  <script src="/assets/aistudio/d3.min_f2094bbf.js"></script>
+  <script>window.d3||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"><\/script>')</script>
+  <script src="/assets/aistudio/xlsx.full.min_c9506197.js"></script>
+  <script>window.XLSX||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>')</script>
+
+  <script src="./bu-core.js"></script>
+  <script src="./bu-charts.js"></script>
+  <script src="./bu-views.js"></script>
+</body>
+</html>

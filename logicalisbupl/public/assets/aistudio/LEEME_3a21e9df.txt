@@ -1,0 +1,5 @@
+BU Analytics Dashboard v3
+1. Abre bu_dashboard_v3.html en Chrome, Edge o Safari (doble clic).
+2. Arrastra el Excel Rtdos_Servicios_BC_*.xlsx (hoja ANALYTICS) o pulsa "Cargar Excel".
+3. Mantén la carpeta vendor/ y los dos .css y el .js junto al HTML. Funciona sin conexión; los datos no salen del navegador.
+Si cambia la estructura del Excel, ajusta las constantes ROW y LINES al principio del script del HTML.
